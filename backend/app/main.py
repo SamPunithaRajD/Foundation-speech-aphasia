@@ -81,8 +81,11 @@ def _mount_frontend(app: FastAPI, settings: Settings) -> None:
             raise ApiError(ErrorCode.INVALID_REQUEST, "Unknown API endpoint.", 404)
         target = (dist / path).resolve()
         if path and target.is_file() and dist.resolve() in target.parents:
-            return FileResponse(target)
-        return FileResponse(index)  # SPA shell
+            if path.startswith("assets/"):  # content-hashed by Vite: safe to cache for a long time
+                return FileResponse(target, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+            return FileResponse(target, headers={"Cache-Control": "no-cache"})
+        # The HTML shell must be revalidated, or a browser keeps running an old build after `npm run build`.
+        return FileResponse(index, headers={"Cache-Control": "no-cache"})  # SPA shell
 
 
 app = create_app()

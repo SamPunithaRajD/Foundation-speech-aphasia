@@ -116,6 +116,8 @@ def test_serves_built_frontend_same_origin(tmp_path, settings):
         assert r.status_code == 404 and r.json()["error"]["message"] == "Unknown API endpoint."
         assert c.get("/api/health").json()["status"] == "ok"
         assert c.head("/").status_code == 200  # uptime checks / link previews probe with HEAD
+        assert c.get("/").headers["cache-control"] == "no-cache"  # new builds are picked up without a hard reload
+        assert "immutable" in c.get("/assets/app.js").headers["cache-control"]
 
 
 def test_records_are_kept_by_default(tmp_path):

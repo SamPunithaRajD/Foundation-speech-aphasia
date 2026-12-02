@@ -1,0 +1,34 @@
+.nico-wrap,.nico-button{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:0;flex:none;--nico-eye-x:0px;--nico-eye-y:0px}
+.nico-button{padding:0;border:0;background:transparent;cursor:pointer}
+.nico-size-small{width:54px;height:58px}.nico-size-medium{width:104px;height:108px}.nico-size-large{width:154px;height:166px}.nico-size-hero{width:160px;height:174px}
+.nico-svg{width:100%;height:100%;overflow:visible;animation:nico-enter .8s cubic-bezier(.2,.85,.25,1.15) both;transform-origin:50% 90%}
+.nico-eyes{transform:translate(var(--nico-eye-x),var(--nico-eye-y));transition:transform .12s ease-out}
+.nico-tail{transform-origin:92px 220px;animation:nico-tail-idle 3.2s ease-in-out infinite}
+.nico-wrap:hover .nico-tail,.nico-button:hover .nico-tail{animation-duration:1.1s}
+.nico-listen-lines,.nico-thinking-mark,.nico-curious-mark,.nico-error-mark,.nico-success-mark,.nico-goodbye-mark,.nico-sparkles,.nico-wave-paw,.nico-eyes-closed,.nico-laptop,.nico-typing-hands,.nico-thumbs-up{opacity:0;transition:opacity .2s ease}
+.nico-listening .nico-listen-lines{opacity:1;animation:nico-pulse 1.1s ease-in-out infinite alternate}
+.nico-listening .nico-eyes{opacity:0}.nico-listening .nico-eyes-closed{opacity:1}
+.nico-thinking-mark,.nico-curious-mark{opacity:0}.nico-thinking .nico-thinking-mark,.nico-curious .nico-curious-mark{opacity:1}
+.nico-error .nico-error-mark,.nico-success .nico-success-mark,.nico-success .nico-sparkles,.nico-goodbye .nico-goodbye-mark{opacity:1}
+.nico-processing .nico-laptop{opacity:1}.nico-processing .nico-typing-hands{opacity:1;animation:nico-typing .18s ease-in-out infinite alternate}.nico-processing .nico-tablet{opacity:0}
+.nico-happy .nico-head,.nico-success .nico-head{animation:nico-bob .55s ease-in-out 2}
+.nico-success .nico-thumbs-up{opacity:1;animation:nico-thumb .42s cubic-bezier(.2,.8,.2,1.2) both}
+.nico-success .nico-tablet{opacity:0}
+.nico-goodbye{animation:nico-wave .55s ease-in-out 2 alternate,nico-enter .5s ease both}
+.nico-mouth-neutral,.nico-mouth-thinking,.nico-mouth-error{opacity:0}
+.nico-idle .nico-mouth{opacity:0}.nico-idle .nico-mouth-neutral{opacity:1}
+.nico-thinking .nico-mouth{opacity:0}.nico-thinking .nico-mouth-thinking{opacity:1}
+.nico-error .nico-mouth{opacity:0}.nico-error .nico-mouth-error{opacity:1}
+@keyframes nico-enter{0%{opacity:0;transform:translate(-16px,12px) scale(.75)}65%{opacity:1;transform:translate(0,-5px) scale(1.04)}100%{opacity:1;transform:translate(0,0) scale(1)}}
+@keyframes nico-tail-idle{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+@keyframes nico-pulse{from{opacity:.45}to{opacity:1}}
+@keyframes nico-typing{from{transform:translateY(1px)}to{transform:translateY(-2px)}}
+@keyframes nico-thumb{from{opacity:0;transform:translateY(9px) scale(.75)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes nico-bob{50%{transform:translateY(-6px)}}
+@keyframes nico-wave{to{transform:rotate(7deg)}}
+.nico-wave-paw{transform-origin:206px 212px}
+.nico-waving .nico-wave-paw{opacity:1;animation:nico-paw-wave .42s ease-in-out infinite alternate}
+@keyframes nico-paw-wave{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){.nico-waving .nico-wave-paw{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.nico-svg,.nico-tail,.nico-listening .nico-listen-lines,.nico-processing .nico-typing-hands,.nico-happy .nico-head,.nico-success .nico-head,.nico-success .nico-thumbs-up,.nico-goodbye,.nico-wrap:hover .nico-tail,.nico-button:hover .nico-tail{animation:none!important}.nico-eyes,.nico-eyes-closed{transition:none}}
+@media(max-width:650px){.nico-size-hero{width:126px;height:138px}.nico-size-large{width:126px;height:138px}}

@@ -1,0 +1,119 @@
+/* Nico's Guided Research Tour — spotlight, narration panel, greeting, completion and farewell.
+   Colours come from the app's theme variables, so light and dark themes both work. */
+
+.nico-tour-root{position:fixed;inset:0;z-index:200;pointer-events:none}
+.nico-tour-blocker{position:fixed;inset:0;pointer-events:auto;background:transparent}
+
+/* Spotlight: one rounded cut-out; the huge outer shadow dims everything else. */
+.nico-tour-spotlight{position:fixed;border-radius:14px;pointer-events:none;
+  box-shadow:0 0 0 2px var(--accent),0 0 26px 6px rgba(139,200,176,.32),0 0 0 200vmax rgba(3,8,8,.72);
+  transition:top .38s cubic-bezier(.4,0,.2,1),left .38s cubic-bezier(.4,0,.2,1),width .38s cubic-bezier(.4,0,.2,1),height .38s cubic-bezier(.4,0,.2,1),opacity .25s;
+  animation:nico-tour-fade .3s ease both}
+.nico-tour-spotlight.is-empty{top:50%;left:50%;width:0;height:0;box-shadow:0 0 0 200vmax rgba(3,8,8,.72)}
+
+html.nico-tour-sheet-pad .app-main{padding-bottom:62vh}
+
+/* Narration panel */
+.nico-tour-panel{position:fixed;width:min(392px,calc(100vw - 24px));pointer-events:auto;z-index:2;padding:15px 16px 12px;
+  color:var(--text);background:var(--surface);border:1px solid rgba(139,200,176,.32);border-radius:14px;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);transition:top .38s cubic-bezier(.4,0,.2,1),left .38s cubic-bezier(.4,0,.2,1);animation:nico-tour-pop .32s cubic-bezier(.2,.8,.2,1) both}
+.nico-tour-root[data-searching] .nico-tour-panel{opacity:.86}
+.nico-tour-panel.is-sheet{left:0!important;right:0;bottom:0;top:auto!important;width:100%;max-height:58vh;overflow:auto;border-radius:16px 16px 0 0;
+  padding-bottom:max(12px,env(safe-area-inset-bottom));animation:nico-tour-sheet .3s ease both}
+.nico-tour-progress{display:flex;justify-content:space-between;gap:10px;font:500 12px 'DM Sans',sans-serif;color:var(--soft)}
+.nico-tour-count{color:var(--accent)}
+.nico-tour-stages{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0 12px}
+.nico-tour-stages span{height:3px;border-radius:3px;background:var(--line-strong);overflow:hidden}
+.nico-tour-stages i{display:block;height:100%;background:var(--accent);transform-origin:left;transition:transform .35s ease}
+.nico-tour-body{display:flex;gap:12px;align-items:flex-start}
+.nico-tour-avatar{flex:0 0 76px;width:76px;height:80px;display:grid;place-items:center;border-radius:12px;background:var(--accent-dim)}
+.nico-tour-avatar .nico-wrap{width:72px;height:76px}
+.nico-tour-copy{min-width:0;flex:1}
+.nico-tour-copy h2{margin:2px 0 6px;font:650 15px/1.3 Manrope,sans-serif}
+.nico-tour-copy p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+.nico-tour-status{display:inline-flex;align-items:center;gap:5px;margin:0 0 7px;padding:3px 8px;border-radius:999px;border:1px solid var(--line-strong);color:var(--soft);font-size:12px}
+.nico-tour-status b{color:var(--amber);font-weight:600;}
+.nico-tour-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.nico-tour-list li{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:baseline}
+.nico-tour-list li span{font:500 12px 'DM Sans',sans-serif;color:var(--accent)}
+.nico-tour-list li.is-conditional span{color:var(--amber)}
+.nico-tour-substeps{display:flex;gap:4px;margin-top:9px}
+.nico-tour-substeps i{width:16px;height:4px;border-radius:3px;background:var(--line-strong)}
+.nico-tour-substeps i.on{background:var(--accent)}
+.nico-tour-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:11px;border-top:1px solid var(--line)}
+.nico-tour-nav{display:flex;gap:6px}
+.nico-tour-keys{margin:7px 0 0;text-align:right;color:var(--soft);font-size:12px}
+.nico-tour-panel.is-sheet .nico-tour-keys{display:none}
+
+/* Buttons (shared by panel, greeting and completion) */
+.nico-tour-next,.nico-tour-back,.nico-tour-skip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 13px;border-radius:9px;font:600 14px 'DM Sans',sans-serif;cursor:pointer}
+.nico-tour-next{color:var(--on-accent);background:var(--accent);border:1px solid var(--accent)}
+.nico-tour-next:hover{background:var(--accent-strong)}
+.nico-tour-back{color:var(--text);background:var(--surface-2);border:1px solid var(--line-strong)}
+.nico-tour-back:disabled{opacity:.4;cursor:default}
+.nico-tour-skip{color:var(--soft);background:transparent;border:1px solid transparent;padding:0 8px}
+.nico-tour-skip:hover{color:var(--text)}
+.nico-tour-next:focus-visible,.nico-tour-back:focus-visible,.nico-tour-skip:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+
+/* Greeting */
+.nico-tour-greeting{position:fixed;inset:0;z-index:210;display:grid;place-items:center;padding:16px;background:rgba(3,8,8,.72);animation:nico-tour-fade .3s ease both}
+.nico-tour-greet-card{position:relative;width:min(420px,100%);padding:20px 20px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:hidden;
+  background:var(--surface);border:1px solid rgba(139,200,176,.32);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:nico-tour-pop .4s cubic-bezier(.2,.8,.2,1) both}
+.nico-tour-greet-nico .nico-wrap{width:170px;height:184px}
+.nico-tour-greet-actions{display:flex;justify-content:space-between;width:100%;gap:8px}
+.nico-tour-greet-timer{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--accent);transform-origin:left;animation:nico-tour-timer 3.2s linear both}
+
+/* Speech bubbles */
+.nico-tour-bubble{position:relative;padding:11px 14px;border-radius:14px;background:var(--surface-2);border:1px solid rgba(139,200,176,.35);color:var(--text);font:600 14px/1.5 Manrope,sans-serif;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.25);animation:nico-tour-pop .3s ease .15s both}
+.nico-tour-bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:inherit;border-right:1px solid rgba(139,200,176,.35);border-bottom:1px solid rgba(139,200,176,.35);transform:translateX(-50%) rotate(45deg)}
+.nico-tour-bubble.is-lander{position:absolute;right:0;bottom:calc(100% + 6px);width:max-content;max-width:min(206px,calc(100vw - 40px));font-size:14px;text-align:left}
+.nico-tour-bubble.is-lander::after{left:auto;right:28px;transform:rotate(45deg)}
+
+/* Nico outside the panel: jump → land → sit, tail curls, wave → bounce away */
+.nico-tour-lander{position:fixed;z-index:220;pointer-events:none}
+.nico-tour-lander .nico-wrap{width:100%;height:100%}
+.nico-tour-lander.is-flying{animation:nico-tour-jump .9s cubic-bezier(.45,0,.3,1) both}
+.nico-tour-lander.is-sat .nico-svg,.nico-tour-lander.is-leaving .nico-svg{animation:none}
+.nico-tour-lander.is-sat{animation:nico-tour-land .35s ease-out both}
+.nico-tour-lander.is-leaving{animation:nico-tour-leave .45s cubic-bezier(.5,0,.75,0) both}
+.nico-tour-lander.is-reduced,.nico-tour-lander.is-reduced.is-sat{animation:nico-tour-fade .2s ease both}
+.nico-tour-lander.is-reduced.is-leaving{animation:nico-tour-fade-out .25s ease both}
+.nico-sitting .nico-body{transform:translateY(7px) scaleY(.93);transform-origin:160px 275px;transition:transform .3s ease}
+.nico-sitting .nico-tail{animation:none;transform:translate(26px,10px) rotate(-16deg) scale(.92);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+
+/* Completion card (non-modal: the page stays usable) */
+.nico-tour-complete{position:fixed;z-index:215;right:236px;bottom:24px;width:min(380px,calc(100vw - 32px));padding:18px;
+  color:var(--text);background:var(--surface);border:1px solid rgba(139,200,176,.35);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:nico-tour-pop .4s cubic-bezier(.2,.8,.2,1) .5s both}
+.nico-tour-complete h2{margin:8px 0 6px;font:650 17px Manrope,sans-serif}
+.nico-tour-complete p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+.nico-tour-done-icon{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--on-accent);background:var(--accent)}
+.nico-tour-complete-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.nico-replay-tour{margin-right:6px}
+
+@keyframes nico-tour-fade{from{opacity:0}to{opacity:1}}
+@keyframes nico-tour-fade-out{to{opacity:0}}
+@keyframes nico-tour-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes nico-tour-sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes nico-tour-timer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes nico-tour-jump{
+  0%{transform:translate(var(--dx),var(--dy)) scale(.55);opacity:.4}
+  12%{opacity:1}
+  50%{transform:translate(calc(var(--dx) * .45),calc(var(--dy) * .45 - 130px)) scale(.85) rotate(-8deg)}
+  84%{transform:translate(0,0) scale(1.07,.88)}
+  100%{transform:translate(0,0) scale(1)}}
+@keyframes nico-tour-land{0%{transform:scale(1.05,.92)}60%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes nico-tour-leave{0%{transform:none;opacity:1}35%{transform:translateY(-22px) scale(1.02)}100%{transform:translateY(24px) scale(.55);opacity:0}}
+
+@media(max-width:640px){
+  .nico-tour-avatar{flex-basis:60px;width:60px;height:64px}.nico-tour-avatar .nico-wrap{width:58px;height:62px}
+  .nico-tour-controls{flex-wrap:wrap}.nico-tour-nav{flex:1;justify-content:flex-end}
+  .nico-tour-next,.nico-tour-back{min-height:42px}
+  .nico-tour-greet-nico .nico-wrap{width:130px;height:140px}
+  .nico-tour-complete{right:12px;left:12px;bottom:142px;width:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .nico-tour-spotlight,.nico-tour-panel{transition:none}
+  .nico-tour-spotlight,.nico-tour-panel,.nico-tour-panel.is-sheet,.nico-tour-greeting,.nico-tour-greet-card,.nico-tour-bubble,.nico-tour-complete{animation-duration:.01s}
+  .nico-tour-greet-timer{animation:none;display:none}
+  .nico-sitting .nico-body,.nico-sitting .nico-tail{transition:none}
+}

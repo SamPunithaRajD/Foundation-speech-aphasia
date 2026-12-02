@@ -8,13 +8,14 @@ from __future__ import annotations
 
 import io
 from datetime import datetime, timezone
+from pathlib import Path
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image as ReportImage, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from app.config import FORMAL_PROJECT_TITLE, PROJECT_NAME
 from app.schemas.analysis import AnalysisRecord
@@ -69,7 +70,11 @@ def build_report(record: AnalysisRecord) -> bytes:
                             bottomMargin=18 * mm, title=f"{PROJECT_NAME} research report {record.analysis_id}",
                             author=PROJECT_NAME)
     W = A4[0] - 36 * mm
-    el: list = [
+    el: list = []
+    logo_path = Path(__file__).parent / "assets" / "foundation-speech-aphasia-logo.png"
+    if logo_path.is_file():
+        el.extend([ReportImage(str(logo_path), width=W, height=W / 3, kind="proportional"), Spacer(1, 5)])
+    el += [
         _p(PROJECT_NAME.upper() + " | RESEARCH PROTOTYPE", SMALL),
         _p("Speech analysis research report", H1),
         _p(FORMAL_PROJECT_TITLE, SMALL),
