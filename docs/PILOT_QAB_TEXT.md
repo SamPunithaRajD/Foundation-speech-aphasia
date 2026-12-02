@@ -32,10 +32,11 @@ This excludes 5 of 48 transcripts and removes 1 of 16 participants entirely, lea
 
 ## 2a. Change on 2026-11-11: clause-marker rate removed from the deployed model
 **Reason (robustness, not score):** on a real microphone recording, Whisper produced several isolated
-function words with near-zero token probability (three single-word "If" segments at 0–1% probability, plus "So"/"Or").
-These count as clause markers, which pushed `clause_marker_rate` to 11.4 per 100 words, outside the training range
-(0–6.4), so the recording got no score. Human transcripts do not contain such hallucinated words, so this feature is
-fragile on Whisper output in exactly the halting, fragmented speech the tool is meant for.
+function words, some with very low token probability (single-word segments: "If" at 39%, 1% and 0%, "So" at 52%,
+"Or" at 1%). `clause_marker_rate` was 11.4 per 100 words, which corresponds to 4 of 35 words and is outside the
+training range (0–6.4), so the recording got no score. Which four words were counted was not checked. Whisper
+mishearing is the likely cause but was not verified against the audio. The concern is that this feature may be
+fragile on Whisper output for halting, fragmented speech.
 
 **What was deployed instead:** `mattr_only`, one of the seven candidates that were already in the audited family.
 The family-wise p-value already covers choosing any member of that family, so changing the choice does not add
@@ -49,7 +50,13 @@ selection that the correction misses. The full audit was rerun (2,000 permutatio
 Mean baseline MAE 18.2. The fairest expected error is still the nested (selection-inclusive) **MAE 14.4**.
 Bundle audit: 11/11 checks pass. Interval: ±32.7 points (largest held-out single-recording error).
 Previous bundle: `backend/artifacts/archive/severity_qab_pilot_audit_20261013T063525Z`.
-No personal recording was used for fitting, selection or evaluation.
+No personal recording was used for fitting or for any reported evaluation metric. The change of candidate was,
+however, prompted by a personal recording (see the reason above), so the choice was not independent of it. After the
+change, that recording's stored features were scored once with the new model (severity 27.7, predicted AQ 72.3);
+there is no reference score for it, so this says nothing about accuracy.
+
+**Correction (2026-12-03):** an earlier version of this section gave wrong token probabilities and said no personal
+recording was used for selection. The metrics are unchanged.
 
 **Speech rate is still not in the model.** The QAB transcripts are plain text with untimed pause marks and no
 time stamps, and the audio is behind TalkBank member login, so words per minute cannot be computed for the
